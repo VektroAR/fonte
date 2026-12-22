@@ -38,7 +38,9 @@ main:focus { outline: 0; }
 .oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .saltar { position: absolute; left: -999px; top: 0; z-index: 30; padding: 14px 18px; background: var(--papel); color: var(--bordo); }
 .saltar:focus { left: 0; }
-.enlace { display: inline-flex; align-items: center; min-height: 44px; font: 600 1.0625rem/1 var(--alta); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 100% 1.5px no-repeat; }
+.enlace { display: inline-flex; align-items: center; min-height: 44px; font: 600 1.0625rem/1 var(--alta); text-decoration: none; position: relative; }
+/* La raya es una caja lisa. Con un degradado, la primera vez que aparecía la placa de video se frenaba un cuarto de segundo */
+.enlace::after { content: ""; position: absolute; left: 0; right: 0; bottom: 9px; height: 1.5px; background: currentColor; transform-origin: 100% 50%; transition: transform .35s var(--sale); }
 
 /* ---------- Portada ---------- */
 /* La carta empieza a subir (42svh) antes de que la O termine de abrirse (74svh, en portada.js): nunca quedan solo las fotos */
@@ -64,8 +66,12 @@ main:focus { outline: 0; }
 @keyframes titila { 50% { opacity: .3; } }
 
 .saludo { position: absolute; left: var(--margen); right: var(--margen); bottom: 18px; bottom: calc(env(safe-area-inset-bottom) + 18px); }
-.saludo-titulo { font: 700 clamp(2.5rem, 12.5vw, 5.5rem)/1.05 var(--alta); letter-spacing: -.01em; }
+.saludo-titulo { padding-bottom: .13em; font: 700 clamp(2.5rem, 12.5vw, 5.5rem)/1.05 var(--alta); letter-spacing: -.01em; } /* el aire de abajo es para el signo de apertura, que baja */
 .saludo-texto { max-width: 27em; margin-top: 6px; font-size: 1.125rem; line-height: 1.4; text-wrap: balance; }
+
+/* Una muestra de lo que viene, invisible y por un segundo (precalentar, en app.js) */
+.muestra { position: absolute; left: var(--margen); right: var(--margen); top: 0; max-height: 100%; overflow: hidden; opacity: .012; pointer-events: none; }
+.muestra .foto { height: 60px; }
 
 /* Lo único que hay que hacer en la portada */
 .bajar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 18px; padding-top: 14px; border-top: 1.5px solid rgba(242, 237, 229, .5); font: 600 1.375rem/1.2 var(--alta); text-decoration: none; }
@@ -80,7 +86,7 @@ main:focus { outline: 0; }
 
 /* Cada línea del título ocupa todo el ancho: el tamaño lo calcula app.js */
 .titulo { color: var(--acento); }
-.ln { display: block; overflow: hidden; white-space: nowrap; font: 700 4rem/1 var(--alta); letter-spacing: -.01em; padding: .04em 0 .03em; margin: 0 0 -.06em -.03em; text-transform: uppercase; }
+.ln { display: block; overflow: hidden; white-space: nowrap; font: 700 4rem/1 var(--alta); letter-spacing: -.01em; padding: .22em 0 .03em; margin: -.18em -.03em -.06em; text-transform: uppercase; } /* el aire de arriba es para las tildes */
 .ln span { display: inline-block; white-space: pre; }
 
 .foto { position: relative; margin: 18px calc(var(--margen) * -1) 0; height: 87.5vw; max-height: 78vh; overflow: hidden; background: var(--linea); }
@@ -98,7 +104,7 @@ main:focus { outline: 0; }
 .fila { display: flex; align-items: baseline; gap: 10px; }
 .nombre { font: 600 1.3125rem/1.2 var(--alta); letter-spacing: .01em; }
 .puntos { flex: 1; min-width: 16px; height: 0; position: relative; top: -4px; border-bottom: 2px dotted var(--linea); transform-origin: 0 50%; }
-.precio { overflow: hidden; font: 600 1.3125rem/1.2 var(--alta); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.precio { flex: none; overflow: hidden; font: 600 1.3125rem/1.2 var(--alta); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .precio span { display: inline-block; }
 .detalle { margin-top: 3px; padding-right: 12%; color: var(--suave); line-height: 1.4; }
 .detalle::first-letter { text-transform: uppercase; }
@@ -121,7 +127,8 @@ main:focus { outline: 0; }
 .taza svg { position: relative; width: 100%; height: auto; overflow: visible; }
 .taza svg + .hueco + svg { position: absolute; left: 0; top: 0; }
 .hueco { position: absolute; overflow: hidden; }
-.cafe { position: absolute; left: 0; right: 0; top: 20%; bottom: 0; background: linear-gradient(var(--crema) 13%, var(--cafe) 13%); }
+.cafe { position: absolute; left: 0; right: 0; top: 20%; bottom: 0; background: var(--cafe); }
+.cafe::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 13%; background: var(--crema); }
 .tapa { fill: var(--fondo); }
 .taza .vapor { position: absolute; left: 0; top: 0; opacity: .55; }
 .tazas-nombre { width: 100%; padding-top: 9px; border-top: 2px solid var(--acento); font: 600 1.0625rem/1.2 var(--alta); }
@@ -181,9 +188,10 @@ main:focus { outline: 0; }
   position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; align-items: center;
   height: var(--barra); height: calc(var(--barra) + env(safe-area-inset-bottom)); padding: 4px var(--margen) 0; padding-bottom: env(safe-area-inset-bottom);
   background: var(--fondo); color: var(--tinta); contain: layout style;
-  transform: translateY(102%); visibility: hidden; transition: transform .45s var(--sale), visibility 0s linear .45s;
+  /* Espera dibujada justo debajo de la pantalla: si se dibujara recién al aparecer, frenaría la entrada a la carta */
+  transform: translateY(102%); transition: transform .45s var(--sale);
 }
-.barra.a-la-vista { transform: none; visibility: visible; transition: transform .45s var(--sale); }
+.barra.a-la-vista { transform: none; }
 .avance { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 3px; height: 4px; background: var(--fondo); }
 .avance i { flex: 1; background: var(--tramo); }
 .avance .paso { background: var(--acento); }
@@ -201,14 +209,20 @@ main:focus { outline: 0; }
 .tira a[aria-current] { color: var(--acento); }
 
 /* ---------- Secciones y búsqueda ---------- */
-dialog { position: fixed; left: 0; top: 0; z-index: 20; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; }
+dialog, .indice { position: fixed; left: 0; top: 0; z-index: 20; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; }
 dialog:not([open]) { display: none; }
 dialog::backdrop { background: none; }
-.indice { background: var(--bordo); color: var(--papel); clip-path: ellipse(0 0 at 82% 100%); transition: clip-path .7s cubic-bezier(.7, 0, .15, 1); }
-.indice.abierta { clip-path: ellipse(150vmax 190vmax at 82% 100%); }
-.suave .indice { clip-path: none; opacity: 0; transition: opacity .18s ease; }
-.suave .indice.abierta { clip-path: none; opacity: 1; }
-.indice-in { display: flex; flex-direction: column; min-height: 100%; padding: 14px var(--margen) 20px; padding-top: calc(env(safe-area-inset-top) + 14px); }
+/* El telón es una elipse que crece desde el botón hasta tapar todo. Se agranda con "transform" (app.js): la mueve la placa de
+   video sola, sin volver a pintar nada en cada cuadro. Cuando tapó la pantalla, el fondo pasa a ser liso */
+.indice { background: none; color: var(--papel); visibility: hidden; }
+.indice[hidden] { display: none; }
+.indice.viva { visibility: visible; }
+.telon { position: fixed; left: 82%; top: 100%; width: 50vmax; height: 63.4vmax; margin: -31.7vmax 0 0 -25vmax; border-radius: 50%; background: var(--bordo); transform: scale(0); will-change: transform; }
+.indice.llena { background: var(--bordo); }
+.indice.llena .telon { opacity: 0; }
+.suave .indice { background: var(--bordo); opacity: 0; transition: opacity .18s ease; }
+.suave .indice.abierta { opacity: 1; }
+.indice-in { position: relative; display: flex; flex-direction: column; min-height: 100%; padding: 14px var(--margen) 20px; padding-top: calc(env(safe-area-inset-top) + 14px); }
 .capa-top { display: flex; justify-content: space-between; align-items: center; }
 #indice-lista { margin-top: auto; }
 #indice-lista a { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: .06em 0; font: 700 2.25rem/1.2 var(--alta); font-size: min(10vw, 4.9vh, 4.5rem); font-size: min(10vw, 4.9svh, 4.5rem); text-decoration: none; }
@@ -216,7 +230,11 @@ dialog::backdrop { background: none; }
 #indice-lista a[aria-current] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
 #indice-lista li { opacity: 0; transform: translateY(30px); }
 .suave #indice-lista li { transform: none; }
-.abierta #indice-lista li { opacity: 1; transform: none; transition: opacity .5s ease, transform .8s var(--sale); transition-delay: calc(.14s + var(--i) * 26ms); }
+.abierta #indice-lista li { opacity: 1; transform: none; transition: opacity .5s ease, transform .8s var(--sale); transition-delay: calc(.18s + var(--i) * 18ms); }
+/* Lo de arriba y la foto aparecen cuando el telón ya pasó por ahí */
+.indice .capa-top, .indice-o { opacity: 0; }
+.abierta .capa-top, .abierta .indice-o { opacity: 1; transition: opacity .4s ease .19s; }
+.cerrando .indice-in { opacity: 0; transition: opacity .15s ease; }
 .indice-o { display: none; }
 
 .buscar { background: var(--fondo); color: var(--tinta); opacity: 0; transition: opacity .2s ease; }
@@ -230,7 +248,8 @@ dialog::backdrop { background: none; }
 .buscar .plato { display: block; padding: 10px 0; text-decoration: none; }
 .vacio { margin-top: 26px; font-size: 1.25rem; }
 .ideas { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 10px; }
-.ideas .enlace { font-size: 1.375rem; min-height: 52px; background-position: 0 calc(100% - 11px); }
+.ideas .enlace { font-size: 1.375rem; min-height: 52px; }
+.ideas .enlace::after { bottom: 11px; }
 mark { background: var(--marca); color: inherit; }
 
 .info { position: fixed; z-index: 40; left: 8px; right: 8px; top: 72px; margin: 0; padding: 12px; background: #000; color: #fff; font: 13px/1.5 monospace; white-space: pre-wrap; pointer-events: none; }
@@ -241,6 +260,10 @@ mark { background: var(--marca); color: inherit; }
   .con-columnas .nombre, .con-columnas .precio { font-size: 1.0625rem; }
   .casa .nombre, .casa .precio, .con-columnas .casa .nombre, .con-columnas .casa .precio { font-size: 1.375rem; }
   .bajar { font-size: 1.1875rem; }
+  .donde b { font-size: 1.0625rem; }
+  .buscar .nombre, .buscar .precio { font-size: 1.125rem; }
+  #abrir-buscar { width: 40px; }
+  #abrir-indice { padding: 0 9px; gap: 6px; }
   #indice-lista a { gap: 8px; }
   #indice-lista small { font-size: .875rem; }
 }
@@ -279,7 +302,7 @@ mark { background: var(--marca); color: inherit; }
   .tira { display: block; }
 }
 @media (hover: hover) {
-  .enlace:hover { background-size: 0 1.5px; }
+  .enlace:hover::after { transform: scaleX(0); }
   .tira a:hover { color: var(--acento); }
   .luz:hover { border-color: var(--papel); }
   #abrir-indice:hover { background: var(--acento); color: var(--sobre-acento); }

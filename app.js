@@ -128,7 +128,7 @@
     const ancho = document.querySelector(".lado").clientWidth, tope = $("frente").clientHeight * .44;
     todos(".ln").forEach((ln) => {
       const em = [...ln.textContent.toUpperCase()].reduce((t, l) => t + lapiz.measureText(l).width / 100 - .01, 0) - .04;
-      ln.style.fontSize = `${Math.min(ancho / em, tope).toFixed(1)}px`;
+      ln.style.fontSize = `${Math.min((ancho - 2) / em, tope).toFixed(1)}px`; // 2 px de margen: la última letra no roza el borde
     });
   }
 
@@ -234,12 +234,14 @@
 
   // Las posiciones se miden una vez: al deslizar no se consulta el diseño, que es lo que traba a los celulares lentos
   let topes = [], linea = 0, llegada = 0, actual = -1, aLaVista = false;
+  barra.inert = true; // fuera de la pantalla no se puede tocar ni enfocar
   function medirCarta() {
     const y = window.scrollY;
     secciones.forEach((s) => { s.style.contentVisibility = "visible"; });
     topes = secciones.map((s) => s.getBoundingClientRect().top + y);
     // El navegador dibuja solo las secciones que están cerca de la pantalla. Con el alto exacto, nada salta
-    const altos = secciones.map((s) => s.offsetHeight);
+    // Se le resta el aire de arriba, que el navegador suma aparte
+    const altos = secciones.map((s) => (s.getBoundingClientRect().height - parseFloat(getComputedStyle(s).paddingTop)).toFixed(2));
     secciones.forEach((s, i) => { s.style.containIntrinsicSize = `auto ${altos[i]}px`; s.style.contentVisibility = "auto"; });
     linea = window.innerHeight * .45;
     llegada = Math.round($("carta").getBoundingClientRect().top + y);
@@ -247,7 +249,7 @@
   }
   function ubicar(y) {
     const ve = y > llegada - window.innerHeight * .4;
-    if (ve !== aLaVista) { aLaVista = ve; barra.classList.toggle("a-la-vista", ve); }
+    if (ve !== aLaVista) { aLaVista = ve; barra.classList.toggle("a-la-vista", ve); barra.inert = !ve; }
     let i = topes.length - 1;
     while (i > 0 && topes[i] > y + linea) i--;
     if (i === actual) return;
@@ -263,7 +265,7 @@
      Al frenar en medio de la portada, el viaje se completa solo: hacia la carta si venía bajando, hacia el logo si venía subiendo. */
   let tocando = false, yAntes = 0, bajando = true, alSoltar = 0;
   function completar() {
-    if (tocando || viaje.activo || suave || raiz.classList.contains("tapado")) return;
+    if (tocando || viaje.activo || suave || conCapa) return;
     const y = window.scrollY;
     if (y <= 1 || y >= llegada - 1) return;
     const aLaCarta = bajando ? y > 12 : y > llegada * .86;
@@ -278,9 +280,9 @@
   window.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") toca(); }, { passive: true });
   window.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") suelta(); }, { passive: true });
 
-  function ir(destino, centrar) {
-    const caja = destino.getBoundingClientRect(), y0 = window.scrollY;
-    const y = Math.round(y0 + caja.top - (centrar ? Math.max(20, (innerHeight - caja.height) / 2) : 0));
+  const alturaDe = (destino, centrar) => { const caja = destino.getBoundingClientRect(); return Math.round(window.scrollY + caja.top - (centrar ? Math.max(20, (innerHeight - caja.height) / 2) : 0)); };
+  function ir(destino) {
+    const y0 = window.scrollY, y = alturaDe(destino);
     if (destino.id === "carta") return viaje.ir(y, 1500); // desde la portada se recorre entero, pasando por la O
     // Saltos largos: se llega cerca de golpe y el último tramo se desliza
     if (Math.abs(y - y0) > innerHeight * 2.2) window.scrollTo(0, y + (y > y0 ? -1 : 1) * innerHeight * .6);
@@ -291,35 +293,87 @@
     const destino = a && $(a.hash.slice(1));
     if (!destino) return;
     e.preventDefault();
-    const capa = a.closest("dialog"), esPlato = destino.matches(".plato, .tazas");
-    const saltar = () => {
-      ir(destino, esPlato);
+    const capa = a.closest("dialog, .indice"), esPlato = destino.matches(".plato, .tazas");
+    if (!capa) return ir(destino);
+    // Desde una capa, la página se acomoda mientras está tapada (el trabajo pesado no se ve) y entra deslizándose al destaparla
+    let sentido = 0;
+    cerrar(capa, () => {
+      const y0 = window.scrollY, y = alturaDe(destino, esPlato);
+      sentido = Math.sign(y - y0);
+      window.scrollTo(0, y);
       if (esPlato) { destino.classList.remove("senal"); void destino.offsetWidth; destino.classList.add("senal"); }
-    };
-    if (capa) cerrar(capa, saltar); else saltar();
+    }, () => {
+      if (!suave && sentido && carta.animate) carta.animate([{ transform: `translateY(${sentido * 34}vh)` }, { transform: "none" }], { duration: 760, easing: "cubic-bezier(.16, 1, .3, 1)" });
+    });
   });
 
   /* ================= Secciones y búsqueda ================= */
+  /* Por qué abre al instante en cualquier celular:
+     - El índice está siempre armado, invisible: al tocar no hay que calcularlo.
+     - El telón, la lista y la entrada de la página son transformaciones: las mueve la placa de video sola, aunque el procesador esté ocupado.
+     - Lo pesado (frenar la página, saltar a otra sección) se hace cuando la pantalla está tapada o ya no se mueve nada. */
+  const indice = $("indice"), telon = indice.querySelector(".telon"), carta = $("carta");
+  const dosCuadros = (f) => requestAnimationFrame(() => requestAnimationFrame(f));
+  let conCapa = null, guardia = null;
+  function trabar(si) {
+    raiz.classList.toggle("tapado", si);
+    if (conCapa !== indice && si) return; // la búsqueda es un <dialog>: el navegador ya deja quieto lo demás
+    $("portada").inert = carta.inert = si;
+    barra.inert = si || !aLaVista;
+  }
   function abrir(capa) {
+    if (conCapa) return;
     viaje.parar();
-    if (capa.showModal) capa.showModal(); else capa.setAttribute("open", "");
-    raiz.classList.add("tapado");
-    void capa.offsetWidth;
-    capa.classList.add("abierta");
+    conCapa = capa;
+    if (capa !== indice) {
+      if (capa.showModal) capa.showModal(); else capa.setAttribute("open", "");
+      void capa.offsetWidth;
+      capa.classList.add("abierta");
+      return trabar(true);
+    }
+    capa.hidden = false;
+    capa.classList.add("viva");
+    const lista = () => { if (conCapa === capa && !capa.classList.contains("cerrando")) capa.classList.add("abierta"); };
+    const listo = () => { if (conCapa !== capa || capa.classList.contains("cerrando")) return; capa.classList.add("llena"); trabar(true); capa.querySelector("[data-cerrar]").focus({ preventScroll: true }); };
+    if (suave || !telon.animate) { dosCuadros(lista); setTimeout(listo, 200); } else {
+      telon.animate([{ transform: "scale(.001)" }, { transform: "scale(6)" }], { duration: 700, easing: "cubic-bezier(.7, 0, .15, 1)", fill: "forwards" }).onfinish = listo;
+      setTimeout(lista, 110); // los primeros cuadros quedan solo para el telón
+      if (window.innerWidth > raiz.clientWidth) raiz.classList.add("tapado"); // con barra de desplazamiento a la vista, que no se corra nada al final
+    }
+    // El botón Atrás de Android cierra el índice en vez de salir de la página
+    if (window.CloseWatcher) try { guardia = new CloseWatcher(); guardia.onclose = () => { guardia = null; cerrar(indice); }; } catch (e) { guardia = null; }
   }
-  function cerrar(capa, despues) {
-    capa.classList.remove("abierta");
-    setTimeout(() => {
-      if (capa.close) capa.close(); else capa.removeAttribute("open");
-      raiz.classList.remove("tapado");
-      if (despues) despues();
-    }, suave ? 180 : capa.id === "indice" ? 420 : 200);
+  // "tapada" corre con la pantalla todavía cubierta; "destapar", en el mismo cuadro en que empieza a abrirse
+  function cerrar(capa, tapada, destapar) {
+    if (conCapa !== capa || capa.classList.contains("cerrando")) return;
+    if (guardia) { const g = guardia; guardia = null; g.destroy(); }
+    capa.classList.add("cerrando");
+    const volver = !tapada, conTelon = capa === indice && !suave && telon.animate;
+    const abrirse = () => {
+      if (destapar) destapar();
+      if (conTelon) {
+        // Arranca del tamaño justo que tapa la pantalla: se empieza a abrir en el primer cuadro
+        const W = window.innerWidth, H = window.innerHeight, M = Math.max(W, H), justo = Math.hypot(.82 * W / (.25 * M), H / (.317 * M)) * 1.02;
+        capa.classList.remove("llena");
+        telon.animate([{ transform: `scale(${justo.toFixed(3)})` }, { transform: "scale(.001)" }], { duration: 480, easing: "cubic-bezier(.45, 0, .2, 1)", fill: "forwards" });
+      } else capa.classList.remove("abierta");
+      setTimeout(() => {
+        if (capa.close) capa.close();
+        capa.classList.remove("viva", "abierta", "cerrando", "llena");
+        if (telon.getAnimations && capa === indice) telon.getAnimations().forEach((x) => x.cancel());
+        conCapa = null;
+        trabar(false);
+        if (volver && capa === indice) $("abrir-indice").focus({ preventScroll: true });
+      }, conTelon ? 480 : 200);
+    };
+    // La lista ya se está yendo cuando se hace el salto: el toque responde en el acto
+    if (tapada) dosCuadros(() => { tapada(); dosCuadros(abrirse); }); else abrirse();
   }
-  todos("dialog").forEach((d) => {
-    d.addEventListener("cancel", (e) => { e.preventDefault(); cerrar(d); });
-    d.querySelector("[data-cerrar]").addEventListener("click", () => cerrar(d));
-  });
-
+  indice.querySelector("[data-cerrar]").addEventListener("click", () => cerrar(indice));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && conCapa === indice) cerrar(indice); });
+  const buscador = $("buscar");
+  buscador.addEventListener("cancel", (e) => { e.preventDefault(); cerrar(buscador); });
+  buscador.querySelector("[data-cerrar]").addEventListener("click", () => cerrar(buscador));
   const enIndice = CARTA.map((s) => {
     const minimo = Math.min(...s.grupos.filter((g) => !g.aparte).flatMap((g) => g.platos.flatMap((p) => p[1])));
     const a = crear("a", { href: `#${s.id}` }, crear("span", { text: s.nombre }), crear("small", { text: `desde ${precio(minimo)}` }));
@@ -330,7 +384,7 @@
   });
   $("indice-lista").append(...enIndice.map((a, i) => crear("li", { style: `--i:${i}` }, a)));
   $("abrir-indice").addEventListener("click", () => {
-    $("indice-foto").setAttribute("href", chica(CARTA[Math.max(0, actual)].foto));
+    if (window.innerWidth >= 960) $("indice-foto").setAttribute("href", chica(CARTA[Math.max(0, actual)].foto)); // en el celular esa foto no va
     enIndice.forEach((a, i) => (i === actual ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
     abrir($("indice"));
   });
@@ -381,12 +435,30 @@
   $("q").addEventListener("input", buscar);
   $("abrir-buscar").addEventListener("click", () => { $("q").value = ""; buscar(); abrir($("buscar")); $("q").focus(); });
 
+  /* ================= Precalentamiento ================= */
+  // La primera vez que la placa de video dibuja algo nuevo (una letra gigante, una línea de puntos, una taza) prepara un programa
+  // para eso y se frena un instante. Para que no pase en medio de una animación, apenas termina la entrada se dibuja una muestra
+  // de cada cosa, casi transparente, y se saca. También se deja listo el neón del modo oscuro
+  let muestra = null;
+  function enfriar() { if (muestra) { muestra.remove(); muestra = null; } }
+  function precalentar() {
+    indice.hidden = false; // desde ahora el índice queda armado e invisible, listo para abrir
+    if (suave || conCapa || document.hidden || window.scrollY > 4) return;
+    const caja = muestra = crear("div", { class: "muestra", "aria-hidden": "true" }, ...[".titulo", ".foto", ".plato", ".tazas"].map((s) => document.querySelector(s)).map((n) => n && n.cloneNode(true)));
+    todos("[id]", caja).forEach((n) => n.removeAttribute("id"));
+    $("frente").append(caja);
+    Portada.precalentar();
+    requestAnimationFrame(() => requestAnimationFrame(() => [...caja.children].forEach((n) => n.classList.add("ve"))));
+    setTimeout(enfriar, 1000);
+  }
+
   /* ================= Arranque ================= */
   rotularLuz();
   window.addEventListener("scroll", () => {
     const y = window.scrollY;
     if (y !== yAntes) bajando = y > yAntes;
     yAntes = y;
+    if (muestra && y > 4) enfriar();
     Portada.deslizar(y);
     ubicar(y);
     if (y < llegada && !tocando) esperarParaCompletar();
@@ -401,6 +473,7 @@
     raiz.classList.add("lista");
     acomodar();
     Portada.empezar(hola.o, window.scrollY);
+    setTimeout(precalentar, 1500);
     todos("[data-ver]").forEach((n) => vigia.observe(n));
     secciones.forEach((s) => cerca.observe(s));
     const d = location.hash && $(location.hash.slice(1));

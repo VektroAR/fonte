@@ -26,7 +26,7 @@ const Portada = (() => {
   const EN_LA_O = ["hamburguesa", "cafe", "pizza", "frappe", "focaccia"];
   const EN_LA_PARED = ["desayuno", "papas", "pizza2", "frescos", "milanesa", "postres", "picada", "lomo", "pastas", "cafeteria", "hamburguesa", "pizza"];
 
-  let geo = null, formas = null, celdas = [], fotos = {}, brillo = null;
+  let geo = null, formas = null, celdas = [], fotos = {}, brillo = null, tibio = false;
   let avance = 0, meta = 0, movio = 0, pedido = 0, ultimo = 0, alQuedar = 0, vuelta = 0;
   let inicio = 0, cambio = 0, prende = 0, barrido = null, entero = true, actual = 0, previa = 0;
   let d = 0, dQuieto = 1, dMueve = 1; // resolución del lienzo: la de ahora, la nítida y la de movimiento
@@ -244,6 +244,7 @@ const Portada = (() => {
   function dibujar(ahora) {
     const { W, H, ox, oy, fx, fy } = geo;
     ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (tibio) { tibio = false; ctx.drawImage(resplandor(), 0, 0, 2, 2); } // un punto que la escena tapa enseguida
     ctx.save();
     if (!entero) {
       // Solo cambió la foto de la O. El recorte cae justo entre píxeles: si no, deja una raya donde termina
@@ -356,5 +357,8 @@ const Portada = (() => {
     medir();
   });
 
-  return { empezar, medir, deslizar, cambiarLuz, suave, estado: () => ({ nitida: dQuieto, movimiento: dMueve, cuadro: cuadroMedio }) };
+  // El resplandor del neón se arma cuando no pasa nada, no al tocar "Modo oscuro"
+  function precalentar() { if (!geo || meta > 0) return; tibio = entero = true; pedir(); }
+
+  return { empezar, medir, deslizar, cambiarLuz, precalentar, suave, estado: () => ({ nitida: dQuieto, movimiento: dMueve, cuadro: cuadroMedio }) };
 })();
