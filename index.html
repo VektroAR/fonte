@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-luz="dia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fonte · Carta</title>
+<meta name="description" content="La carta de Fonte resto bar, en Santa Rosa de Calamuchita: desayunos, cafetería, papas, picadas, milanesas, lomos, hamburguesas, pastas, pizzas y postres.">
+<!-- Demo: no debe aparecer en Google hasta que Fonte la apruebe -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4E0E1C">
+<!-- Vista previa al compartir el enlace por WhatsApp. La imagen necesita la dirección completa: cambiarla al mudar de dominio. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fonte · Carta">
+<meta property="og:description" content="Desayunos, cafetería, picadas, milanesas, lomos, pastas, pizzas y más. Libertad 232, Santa Rosa de Calamuchita.">
+<meta property="og:url" content="https://vektroar.github.io/fonte/">
+<meta property="og:image" content="https://vektroar.github.io/fonte/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_AR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%234E0E1C'/%3E%3Cellipse cx='32' cy='32' rx='13' ry='23' transform='rotate(17 32 32)' fill='none' stroke='%23F2EDE5' stroke-width='5.500'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<script>
+  /* La luz se decide antes de pintar: de 20 a 8 es de noche. "?hora=21" fuerza una hora para presentar.
+     Si el equipo tiene las animaciones apagadas, la carta queda quieta; "?animar=1" las muestra igual. */
+  (function () {
+    var d = document.documentElement, h = 12;
+    try {
+      var par = new URLSearchParams(location.search), q = par.get("hora");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches && !par.has("animar")) d.classList.add("quieto");
+      h = q ? +q % 24 : +new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "America/Argentina/Cordoba" }).format(new Date());
+      var g = !q && sessionStorage.getItem("fonte-luz");
+      d.dataset.luz = g || (h >= 20 || h < 8 ? "noche" : "dia");
+    } catch (e) {}
+    d.dataset.hora = h;
+    // Solo dentro del simulador de celular: se arrastra con el dedo y sin barra de desplazamiento
+    if (/[?&]celu\b/.test(location.search)) document.head.appendChild(document.createElement("script")).src = "../../../herramientas/simulador/dedo.js";
+    d.classList.add("js");
+  })();
+</script>
+</head>
+<body>
+
+<!-- Recortes de la N, compartidos por todos los logos, y el mordisco que vuelve luna al disco -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <mask id="mordida"><path fill="#fff" d="M0 0h56v56H0z"/><circle class="mordisco" cx="34.500" cy="22" r="11.500" fill="#000"/></mask>
+  <clipPath id="nv"><path d="M455 287h170v300H455z"/></clipPath>
+  <clipPath id="nh"><path d="M40 1.400h32v45.200H40z"/></clipPath>
+</defs></svg>
+
+<a class="saltar" href="#carta">Ir a la carta</a>
+
+<header class="portada" id="portada">
+  <div class="escena" id="escena">
+    <div class="brillo" aria-hidden="true"></div>
+
+    <div class="frente">
+      <button class="luz" type="button" data-luz-boton></button>
+
+      <h1 class="logo">
+        <span class="oculto">Fonte resto bar</span>
+        <svg class="logo-v" viewBox="180 135 442 645" aria-hidden="true">
+         <g class="letras" fill="none" stroke="currentColor">
+            <path pathLength="1" style="--d:0" d="M198 447V147" stroke-width="30"/>
+            <path pathLength="1" style="--d:1" d="M183 161.500H313" stroke-width="29"/>
+            <path pathLength="1" style="--d:2" d="M198 244H292" stroke-width="28"/>
+            <g clip-path="url(#nv)">
+              <path pathLength="1" style="--d:3" d="M475 587V287" stroke-width="30"/>
+              <path pathLength="1" style="--d:4" d="M501.200 267L574.800 607" stroke-width="33"/>
+              <path pathLength="1" style="--d:5" d="M604 587V287" stroke-width="32"/>
+            </g>
+            <path pathLength="1" style="--d:4" d="M181 488H447" stroke-width="28"/>
+            <path pathLength="1" style="--d:5" d="M251 488V777" stroke-width="32"/>
+            <path pathLength="1" style="--d:6" d="M342 488V777" stroke-width="30"/>
+            <path pathLength="1" style="--d:7" d="M342 573.500H430" stroke-width="27"/>
+            <path pathLength="1" style="--d:8" d="M342 763H447" stroke-width="28"/>
+          </g>
+        </svg>
+        <svg class="logo-h" viewBox="0 0 112 48" aria-hidden="true">
+         <g class="letras" fill="none" stroke="currentColor">
+            <path pathLength="1" style="--d:0" d="M3.500 46.600V1.500" stroke-width="5"/>
+            <path pathLength="1" style="--d:1" d="M1 3.750H21" stroke-width="4.500"/>
+            <path pathLength="1" style="--d:2" d="M1 16.200H20" stroke-width="4.500"/>
+            <g clip-path="url(#nh)">
+              <path pathLength="1" style="--d:3" d="M47.500 46.600V1.400" stroke-width="5"/>
+              <path pathLength="1" style="--d:4" d="M51.900 -1.600L62.100 49.600" stroke-width="4.900"/>
+              <path pathLength="1" style="--d:5" d="M66.500 46.600V1.400" stroke-width="5"/>
+            </g>
+            <path pathLength="1" style="--d:5" d="M70 3.750H110.600" stroke-width="4.500"/>
+            <path pathLength="1" style="--d:6" d="M80.750 3.750V46.600" stroke-width="4.700"/>
+            <path pathLength="1" style="--d:7" d="M94.750 1.500V46.600" stroke-width="4.700"/>
+            <path pathLength="1" style="--d:8" d="M94.750 16.200H108" stroke-width="4.500"/>
+            <path pathLength="1" style="--d:9" d="M94.750 44.300H110.400" stroke-width="4.500"/>
+          </g>
+        </svg>
+      </h1>
+    </div>
+
+    <!-- La O: un aro y, adentro, la pared de fotos -->
+    <div class="aro" id="aro" aria-hidden="true"></div>
+    <div class="pared" id="pared" aria-hidden="true"></div>
+
+    <div class="saludo" id="saludo">
+      <p class="saludo-titulo" id="saludo-titulo"></p>
+      <p class="saludo-texto" id="saludo-texto"></p>
+      <a class="enlace" id="saludo-enlace" href="#carta"></a>
+    </div>
+  </div>
+</header>
+
+<main id="carta" tabindex="-1">
+  <div id="secciones"></div>
+
+  <footer class="pie">
+    <svg class="marca" viewBox="0 0 112 48" aria-hidden="true"></svg>
+    <div class="pie-datos">
+      <p>Desayunos y meriendas.<br>Almuerzos y cenas.<br>Tragos, amigos y buenos momentos.</p>
+      <p>
+        <a id="mapa" target="_blank" rel="noopener"></a><br>
+        Todos los días, de 8 a 3 hs.<br>
+        <a id="instagram" target="_blank" rel="noopener">@fonte.restobar</a>
+      </p>
+      <p class="pie-legal">Precios en pesos argentinos, según la carta publicada en Instagram. Fotos ilustrativas. Demo hecha por Vektro.</p>
+    </div>
+  </footer>
+</main>
+
+<nav class="barra" aria-label="Secciones de la carta">
+  <!-- Un tramo por sección: se van llenando a medida que se avanza en la carta -->
+  <div class="avance" id="avance" aria-hidden="true"></div>
+  <button type="button" id="abrir-indice" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+    <span class="donde"><small id="pista"></small><b id="donde"></b></span>
+    <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>
+  </button>
+  <!-- En computadora entran todas las secciones a la vista -->
+  <div class="tira" id="tira"><ul></ul><span class="tira-marca" aria-hidden="true"></span></div>
+  <button type="button" id="abrir-buscar" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5.500 5.500"/></svg>Buscar
+  </button>
+</nav>
+
+<dialog class="indice" id="indice" aria-label="Índice de la carta">
+  <div class="indice-in">
+    <div class="capa-top">
+      <button class="luz" type="button" data-luz-boton></button>
+      <button class="enlace" type="button" data-cerrar>Cerrar</button>
+    </div>
+    <ol id="indice-lista"></ol>
+    <svg class="indice-o" viewBox="0 0 300 470" aria-hidden="true">
+      <defs><clipPath id="io"><ellipse cx="150" cy="235" rx="118" ry="212" transform="rotate(16.600 150 235)"/></clipPath></defs>
+      <g clip-path="url(#io)"><image id="indice-foto" x="-60" y="-25" width="420" height="520" preserveAspectRatio="xMidYMid slice"/></g>
+      <ellipse cx="150" cy="235" rx="118" ry="212" transform="rotate(16.600 150 235)" fill="none" stroke="currentColor" stroke-width="22"/>
+    </svg>
+  </div>
+</dialog>
+
+<dialog class="buscar" id="buscar" aria-label="Buscar en la carta">
+  <div class="buscar-in">
+    <div class="buscar-campo">
+      <label class="oculto" for="q">Buscar un plato o un ingrediente</label>
+      <input id="q" type="search" placeholder="Un plato o un ingrediente" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button class="enlace" type="button" data-cerrar>Cerrar</button>
+    </div>
+    <p class="oculto" role="status" id="conteo"></p>
+    <div id="resultados"></div>
+  </div>
+</dialog>
+
+<noscript><p style="padding:24px">Para ver la carta necesitás activar JavaScript.</p></noscript>
+<script src="carta.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
