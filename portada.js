@@ -103,7 +103,9 @@ const Portada = (() => {
   async function recortar(ruta, w, h) {
     if (window.createImageBitmap && location.protocol !== "file:") {
       try {
-        const r = await fetch(ruta);
+        const pedida = window.adelantadas && window.adelantadas[ruta]; // la primera ya viene en camino desde el <head>
+        if (pedida) delete window.adelantadas[ruta];
+        const r = await (pedida || fetch(ruta));
         if (r.ok) return await createImageBitmap(await r.blob(), { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" });
       } catch (e) { /* navegador sin soporte: sigue abajo */ }
     }
@@ -116,14 +118,18 @@ const Portada = (() => {
   async function prepararFotos() {
     const v = ++vuelta, w = Math.round(geo.cw * dQuieto), h = Math.round(geo.ch * dQuieto), nuevas = {};
     const enO = EN_LA_O.map((_, i) => "o/" + EN_LA_O[(actual + i) % EN_LA_O.length]);
-    for (const clave of new Set([enO[0], ...celdas.map((c) => "chica/" + c.foto), ...enO])) {
+    const claves = [...new Set([enO[0], ...celdas.map((c) => "chica/" + c.foto), ...enO])];
+    const traer = async (clave) => {
       const f = await recortar(`img/${clave}.webp`, w, h);
       if (v !== vuelta) return;
       if (f) fotos[clave] = nuevas[clave] = f;
       entero = true;
       pedir();
-    }
-    fotos = nuevas;
+    };
+    // Primero la de la O. Después la pared, de a cuatro: con poca señal se nota mucho
+    await traer(claves.shift());
+    await Promise.all([1, 2, 3, 4].map(async () => { while (claves.length && v === vuelta) await traer(claves.shift()); }));
+    if (v === vuelta) fotos = nuevas;
   }
 
   /* ---------- Dibujo ---------- */

@@ -37,6 +37,13 @@
       d.dataset.luz = g || (h >= 20 || h < 8 ? "noche" : "dia");
     } catch (e) {}
     d.dataset.hora = h;
+    // La foto que abre la O se pide ya mismo, sin esperar a los programas ni a las letras. Las horas son las de SALUDOS, en carta.js
+    if (window.fetch && location.protocol !== "file:") {
+      var foto = "img/o/" + (h < 3 || h >= 20 ? "pizza" : h >= 16 ? "frappe" : h >= 12 ? "hamburguesa" : "cafe") + ".webp";
+      window.adelantadas = {};
+      window.adelantadas[foto] = fetch(foto, { priority: "high" });
+      window.adelantadas[foto].catch(function () {});
+    }
     // Solo dentro del simulador de celular: se arrastra con el dedo y sin barra de desplazamiento
     if (/[?&]celu\b/.test(location.search)) document.head.appendChild(document.createElement("script")).src = "../../../herramientas/simulador/dedo.js";
     c.add("js");
