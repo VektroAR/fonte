@@ -16,17 +16,17 @@ const LOCAL = {
   zona: "America/Argentina/Cordoba"
 };
 
-/* Saludo de la portada según la hora. "desde" y "hasta" en horas. */
+/* Saludo de la portada según la hora. "desde" y "hasta" en horas. "o" es la foto con la que arranca la O (archivo en img/o). */
 const SALUDOS = [
-  { desde: 3, hasta: 8, titulo: "Volvemos a las 8.", texto: "Mientras tanto, acá tenés la carta completa.", enlace: "Ver la carta", va: "desayunos" },
-  { desde: 8, hasta: 12, titulo: "Buen día.", texto: "Desayunos hasta las 12: café en cuatro tamaños, medialunas y pan casero.", enlace: "Ver desayunos", va: "desayunos" },
-  { desde: 12, hasta: 16, titulo: "¿Almorzamos?", texto: "Milanesas, lomos, hamburguesas, pastas caseras y pizzas.", enlace: "Ver milanesas", va: "milanesas" },
-  { desde: 16, hasta: 20, titulo: "Buenas tardes.", texto: "Meriendas hasta las 20: café, medialunas, frappés y licuados.", enlace: "Ver meriendas", va: "desayunos" },
-  { desde: 20, hasta: 27, titulo: "Buenas noches.", texto: "Picadas para compartir, pizzas y papas. Hasta las 3.", enlace: "Ver picadas", va: "picadas" }
+  { desde: 3, hasta: 8, titulo: "Volvemos a las 8.", texto: "Mientras tanto, acá tenés la carta completa.", o: "cafe" },
+  { desde: 8, hasta: 12, titulo: "Buen día.", texto: "Desayunos hasta las 12: café en cuatro tamaños, medialunas y pan casero.", o: "cafe" },
+  { desde: 12, hasta: 16, titulo: "¿Almorzamos?", texto: "Milanesas, lomos, hamburguesas, pastas caseras y pizzas.", o: "hamburguesa" },
+  { desde: 16, hasta: 20, titulo: "Buenas tardes.", texto: "Meriendas hasta las 20: café, medialunas, frappés y licuados.", o: "frappe" },
+  { desde: 20, hasta: 27, titulo: "Buenas noches.", texto: "Picadas para compartir, pizzas y papas. Hasta las 3.", o: "pizza" }
 ];
 
 /* Fotos de Unsplash (licencia gratuita, uso comercial). Son ilustrativas: no son platos de Fonte.
-   Cada clave es un archivo en img (secciones) y en img/chica (portada e índice). El texto lo leen los lectores de pantalla. */
+   Cada clave es un archivo en img (secciones) y en img/media (celulares) y en img/chica (portada e índice). El texto lo leen los lectores de pantalla. */
 const FOTOS = {
   desayuno: "Tostada con palta y café con leche",
   cafeteria: "Café con leche rodeado de facturas",
