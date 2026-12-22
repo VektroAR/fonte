@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const todos = (sel, donde = document) => [...donde.querySelectorAll(sel)];
   const raiz = document.documentElement;
-  const suave = raiz.classList.contains("suave");
+  const suave = raiz.classList.contains("suave"); // solo si la persona eligió "Ver sin animaciones"
   const precio = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
   const llano = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const chica = (clave) => `img/chica/${clave}.webp`;
@@ -19,7 +19,7 @@
   function dibujo(etiqueta, props = {}, ...hijos) {
     const nodo = document.createElementNS(SVG, etiqueta);
     for (const [k, v] of Object.entries(props)) nodo.setAttribute(k, v);
-    nodo.append(...hijos);
+    nodo.append(...hijos.filter(Boolean));
     return nodo;
   }
 
@@ -36,13 +36,40 @@
       detalle && crear("p", { class: "detalle", text: detalle }));
   }
 
-  // Tazas dibujadas a escala: chico, jarra, doble y XL
-  const TAZAS = [{ w: 20, h: 14 }, { w: 17, h: 24 }, { w: 27, h: 22 }, { w: 30, h: 32 }];
+  /* Las tazas, dibujadas a escala entre sí. Medidas: boca, base, alto, cuánto se redondea abajo, asa (ancho y alto) y plato. */
+  const TAZAS = [
+    { boca: 29, base: 13, alto: 21, panza: .62, asa: [7, 11], plato: 44 },
+    { boca: 25, base: 19, alto: 37, panza: .16, asa: [9, 19], plato: 42 },
+    { boca: 45, base: 20, alto: 30, panza: .6, asa: [10, 16], plato: 62 },
+    { boca: 53, base: 30, alto: 44, panza: .42, asa: [13, 25], plato: 74 }
+  ];
   function nodoTaza(i) {
-    const { w, h } = TAZAS[i];
-    return dibujo("svg", { class: "taza", width: w + 9, height: h + 2, viewBox: `0 0 ${w + 9} ${h + 2}`, "aria-hidden": "true" },
-      dibujo("path", { fill: "currentColor", d: `M2 ${h * .34}H${w}V${h}H2z` }),
-      dibujo("path", { fill: "none", stroke: "currentColor", "stroke-width": 2, d: `M1 0V${h + 1}H${w + 1}V0M${w + 1} ${h * .24}H${w + 8}V${h * .68}H${w + 1}` }));
+    const { boca, base, alto, panza, asa: [aw, ah], plato } = TAZAS[i], b = boca / 2, s = base / 2, y = (n) => -alto * n;
+    const cuerpo = `M${-b} ${-alto}C${-b} ${y(1 - (1 - panza) * .9)} ${-s - (b - s) * (.35 + panza * .5)} 0 ${-s} 0H${s}C${s + (b - s) * (.35 + panza * .5)} 0 ${b} ${y(1 - (1 - panza) * .9)} ${b} ${-alto}Z`;
+    // El asa sale de cerca del borde y vuelve a la taza más abajo, donde la taza ya se angostó
+    const a0 = -alto + 3.5, a1 = a0 + ah, bx = b - (b - s) * Math.pow(Math.max(0, (a1 + alto) / alto), panza > .3 ? 2.6 : 1) * .8;
+    const vapor = i === 0 ? [0] : i === 3 ? [-10, 0, 10] : [-5, 5];
+    // Va en capas: loza, café, y encima un marco del color del fondo con el hueco de la taza, más el contorno. El café y el
+    // vapor se mueven enteros y de eso se ocupa la placa de video: no hay que volver a pintar la taza en cada cuadro
+    const vista = { viewBox: "-44 -64 88 76", "aria-hidden": "true" }, pc = (n) => `${(n * 100).toFixed(2)}%`;
+    return crear("span", { class: "taza" },
+      dibujo("svg", vista, dibujo("path", { class: "loza", d: cuerpo })),
+      crear("span", { class: "hueco", style: `left:${pc((44 - b) / 88)};width:${pc(boca / 88)};top:${pc((64 - alto) / 76)};height:${pc(alto / 76)}` }, crear("span", { class: "cafe" })),
+      dibujo("svg", vista,
+        dibujo("path", { class: "tapa", "fill-rule": "evenodd", d: `M${-b - .6} ${-alto}H${b + .6}V.6H${-b - .6}Z${cuerpo}` }),
+        dibujo("path", { class: "asa", d: `M${b - 1} ${a0}h2.500c${aw * 1.15} 0 ${aw * 1.05} ${ah} ${bx - b - 1.5} ${a1 - a0}` }),
+        dibujo("path", { class: "borde", d: cuerpo }),
+        dibujo("path", { class: "platito", d: `M${-plato / 2} 3H${plato / 2}C${plato / 2 - 5} 8.500 ${plato / 2 - 12} 10 ${plato / 2 - 18} 10H${-plato / 2 + 18}C${-plato / 2 + 12} 10 ${-plato / 2 + 5} 8.500 ${-plato / 2} 3Z` })),
+      dibujo("svg", { class: "vapor", ...vista }, ...vapor.map((x, n) => dibujo("path", { d: `M${x} ${-alto - 4 - n % 2 * 1.5}c-3.500-3 3.500-6 0-9s3-5.500 .5-8` }))));
+  }
+  // Si todos los cafés cuestan lo mismo en cada tamaño, no hace falta una tabla: se muestran las tazas con su precio
+  function nodoTazas(g, ids) {
+    const nombres = g.platos.map((p) => p[0]), ultimo = nombres[nombres.length - 1];
+    const lista = [nombres[0], ...nombres.slice(1, -1).map((n) => n.toLowerCase())].join(", ");
+    return crear("div", { class: "tazas", id: ids[0], "data-ver": "" },
+      crear("h4", { class: "nombre", text: nombres.length > 1 ? `${lista} o ${ultimo.toLowerCase()}` : ultimo }),
+      crear("ul", { class: "tazas-fila" }, ...g.columnas.map((c, i) => crear("li", { style: `--c:${i}` },
+        nodoTaza(i), crear("span", { class: "tazas-nombre", text: c }), crear("span", { class: "tazas-precio", text: precio(g.platos[0][1][i]) })))));
   }
 
   function nodoFoto(clave) {
@@ -61,24 +88,32 @@
     const ultimo = s.grupos.map((g) => !g.aparte).lastIndexOf(true);
     s.grupos.forEach((g, gi) => {
       const lista = crear("ul");
+      const anotar = (id, p) => indicePlatos.push({ id, seccion: s, plato: p, busca: llano([s.nombre, g.titulo, p[0], p[2]].join(" ")) });
       const sumar = (p, id, casa) => {
         const nodo = nodoPlato(p, id, !g.columnas);
         if (casa) nodo.classList.add("casa");
         nodo.setAttribute("data-ver", "");
         lista.append(nodo);
-        indicePlatos.push({ id, seccion: s, plato: p, busca: llano([s.nombre, g.titulo, p[0], p[2]].join(" ")) });
+        anotar(id, p);
       };
-      g.platos.forEach((p, pi) => sumar(p, `${s.id}-${gi}-${pi}`));
+      const enTazas = g.tazas && g.platos.every((p) => String(p[1]) === String(g.platos[0][1]));
+      let tazas = null;
+      if (enTazas) {
+        const id = `${s.id}-${gi}-0`;
+        tazas = nodoTazas(g, [id]);
+        g.platos.forEach((p) => anotar(id, p));
+      } else g.platos.forEach((p, pi) => sumar(p, `${s.id}-${gi}-${pi}`));
       // El plato "Fonte" cierra la lista, destacado
       if (s.casa && gi === ultimo) sumar([`${s.casa[0]} Fonte`, s.casa[1], s.casa[2]], `${s.id}-casa`, true);
 
-      const dos = g.columnas && g.columnas.length === 2 ? " dos" : "";
-      const grupo = crear("div", { class: "grupo" + (g.columnas ? " con-columnas" : "") + dos },
+      const conTabla = g.columnas && !enTazas, dos = conTabla && g.columnas.length === 2 ? " dos" : "";
+      const grupo = crear("div", { class: "grupo" + (conTabla ? " con-columnas" : "") + dos },
         g.foto && nodoFoto(g.foto),
         g.titulo && crear("h3", { text: g.titulo }),
-        g.columnas && crear("div", { class: "columnas" + dos }, crear("span"), ...g.columnas.map((c, i) => crear("span", {}, g.tazas && nodoTaza(i), c))),
-        lista);
-      if (g.columnas) grupo.style.setProperty("--cols", g.columnas.length);
+        tazas,
+        conTabla && crear("div", { class: "columnas" + dos }, crear("span"), ...g.columnas.map((c) => crear("span", { text: c }))),
+        lista.children.length > 0 && lista);
+      if (conTabla) grupo.style.setProperty("--cols", g.columnas.length);
       cuerpo.append(grupo);
     });
 
@@ -120,7 +155,7 @@
     }
   }, { rootMargin: "120% 0px 120% 0px" });
 
-  /* ================= Saludo ================= */
+  /* ================= Saludo y pie ================= */
   const hora = Number(raiz.dataset.hora);
   const hola = SALUDOS.find((x) => [hora, hora + 24].some((h) => h >= x.desde && h < x.hasta)) || SALUDOS[1];
   $("saludo-titulo").textContent = hola.titulo;
@@ -128,6 +163,17 @@
   $("mapa").textContent = LOCAL.direccion;
   $("mapa").href = LOCAL.mapa;
   $("instagram").href = LOCAL.instagram;
+  $("marca").setAttribute("viewBox", `0 0 ${LOGO.corrido.w} ${LOGO.corrido.h}`);
+  $("marca").append(dibujo("path", { fill: "currentColor", d: LOGO.corrido.d }));
+
+  // La carta se ve igual en todos los celulares. Quien se marea o prefiere calma la puede frenar desde el pie
+  $("animaciones").textContent = suave ? "Ver con animaciones" : "Ver sin animaciones";
+  $("animaciones").addEventListener("click", () => {
+    try { localStorage.setItem("fonte-calma", suave ? "" : "1"); } catch (e) { /* sin memoria vale para esta visita */ }
+    const u = new URL(location.href);
+    u.searchParams.set("animar", suave ? "1" : "0");
+    location.replace(u);
+  });
 
   /* ================= Modo oscuro ================= */
   // El sol y la luna están en los extremos de una rueda: al girar media vuelta, uno se pone y la otra sale
@@ -146,22 +192,38 @@
     todos(".luz-texto").forEach((n) => { n.textContent = noche ? "Modo claro" : "Modo oscuro"; });
     document.querySelector('meta[name="theme-color"]').content = noche ? "#12080A" : "#4E0E1C";
   }
-  function cambiarLuz(boton) {
-    const aplicar = () => {
-      giro += 180; // siempre hacia adelante, como el día
-      raiz.style.setProperty("--giro", `${giro}deg`);
-      raiz.dataset.luz = raiz.dataset.luz === "noche" ? "dia" : "noche";
-      try { sessionStorage.setItem("fonte-luz", raiz.dataset.luz); } catch (e) { /* sin memoria no pasa nada */ }
-      rotularLuz();
-      Portada.cambiarLuz();
+  todos("[data-luz-boton]").forEach((b) => b.addEventListener("click", () => {
+    giro += 180; // siempre hacia adelante, como el día
+    raiz.style.setProperty("--giro", `${giro}deg`);
+    raiz.dataset.luz = raiz.dataset.luz === "noche" ? "dia" : "noche";
+    try { sessionStorage.setItem("fonte-luz", raiz.dataset.luz); } catch (e) { /* sin memoria no pasa nada */ }
+    rotularLuz();
+    Portada.cambiarLuz(b);
+  }));
+
+  /* ================= Viajes: desplazamientos animados propios ================= */
+  // No dependen de la configuración del celular, y se cortan apenas la persona toca la pantalla
+  const viaje = (() => {
+    let id = 0;
+    const curva = (n) => (n < .5 ? 4 * n * n * n : 1 - Math.pow(-2 * n + 2, 3) / 2);
+    const parar = () => { cancelAnimationFrame(id); id = 0; };
+    for (const e of ["touchstart", "wheel", "keydown", "pointerdown"]) window.addEventListener(e, parar, { passive: true });
+    return {
+      parar,
+      get activo() { return id !== 0; },
+      ir(y, ms) {
+        parar();
+        if (suave) return window.scrollTo(0, y);
+        const y0 = window.scrollY, t0 = performance.now();
+        const paso = (t) => {
+          const n = Math.min(1, Math.max(0, (t - t0) / ms));
+          id = n < 1 ? requestAnimationFrame(paso) : 0;
+          window.scrollTo(0, y0 + (y - y0) * curva(n));
+        };
+        id = requestAnimationFrame(paso);
+      }
     };
-    if (!document.startViewTransition || suave || raiz.classList.contains("ligero")) return aplicar();
-    const c = boton.getBoundingClientRect(), x = c.left + 28, y = c.top + c.height / 2;
-    document.startViewTransition(aplicar).ready.then(() => raiz.animate(
-      { clipPath: [`ellipse(0px 0px at ${x}px ${y}px)`, `ellipse(${innerWidth * 1.6}px ${innerHeight * 1.7}px at ${x}px ${y}px)`] },
-      { duration: 800, easing: "cubic-bezier(.7, 0, .15, 1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
-  }
-  todos("[data-luz-boton]").forEach((b) => b.addEventListener("click", () => cambiarLuz(b)));
+  })();
 
   /* ================= Dónde estoy ================= */
   const barra = $("barra"), donde = $("donde"), secciones = todos(".sec");
@@ -171,22 +233,21 @@
   $("avance").append(...pasos);
 
   // Las posiciones se miden una vez: al deslizar no se consulta el diseño, que es lo que traba a los celulares lentos
-  let topes = [], linea = 0, asoma = 0, actual = -1;
+  let topes = [], linea = 0, llegada = 0, actual = -1, aLaVista = false;
   function medirCarta() {
     const y = window.scrollY;
     secciones.forEach((s) => { s.style.contentVisibility = "visible"; });
     topes = secciones.map((s) => s.getBoundingClientRect().top + y);
     // El navegador dibuja solo las secciones que están cerca de la pantalla. Con el alto exacto, nada salta
-    if (!raiz.classList.contains("ligero")) {
-      const altos = secciones.map((s) => s.offsetHeight);
-      secciones.forEach((s, i) => { s.style.containIntrinsicSize = `auto ${altos[i]}px`; s.style.contentVisibility = "auto"; });
-    }
+    const altos = secciones.map((s) => s.offsetHeight);
+    secciones.forEach((s, i) => { s.style.containIntrinsicSize = `auto ${altos[i]}px`; s.style.contentVisibility = "auto"; });
     linea = window.innerHeight * .45;
-    asoma = $("carta").getBoundingClientRect().top + y - window.innerHeight * .5;
+    llegada = Math.round($("carta").getBoundingClientRect().top + y);
     ubicar(y);
   }
   function ubicar(y) {
-    barra.classList.toggle("a-la-vista", y > asoma);
+    const ve = y > llegada - window.innerHeight * .4;
+    if (ve !== aLaVista) { aLaVista = ve; barra.classList.toggle("a-la-vista", ve); }
     let i = topes.length - 1;
     while (i > 0 && topes[i] > y + linea) i--;
     if (i === actual) return;
@@ -198,20 +259,39 @@
     actual = i;
   }
 
-  // Saltos largos: se llega cerca de golpe y el último tramo se desliza
+  /* Pasar por la O de una sola vez: quien desliza un poco y suelta no se queda en las fotos.
+     Al frenar en medio de la portada, el viaje se completa solo: hacia la carta si venía bajando, hacia el logo si venía subiendo. */
+  let tocando = false, yAntes = 0, bajando = true, alSoltar = 0;
+  function completar() {
+    if (tocando || viaje.activo || suave || raiz.classList.contains("tapado")) return;
+    const y = window.scrollY;
+    if (y <= 1 || y >= llegada - 1) return;
+    const aLaCarta = bajando ? y > 12 : y > llegada * .86;
+    const falta = Math.abs((aLaCarta ? llegada : 0) - y) / llegada;
+    viaje.ir(aLaCarta ? llegada : 0, 380 + 950 * falta);
+  }
+  function esperarParaCompletar() { clearTimeout(alSoltar); alSoltar = setTimeout(completar, 90); }
+  const toca = () => { tocando = true; clearTimeout(alSoltar); }, suelta = () => { tocando = false; esperarParaCompletar(); };
+  window.addEventListener("touchstart", toca, { passive: true });
+  window.addEventListener("touchend", suelta, { passive: true });
+  window.addEventListener("touchcancel", suelta, { passive: true });
+  window.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") toca(); }, { passive: true });
+  window.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse") suelta(); }, { passive: true });
+
   function ir(destino, centrar) {
     const caja = destino.getBoundingClientRect(), y0 = window.scrollY;
-    const y = y0 + caja.top - (centrar ? Math.max(20, (innerHeight - caja.height) / 2) : 0);
-    if (suave) return window.scrollTo(0, y);
-    if (Math.abs(y - y0) > innerHeight * 2.2) window.scrollTo(0, y + (y > y0 ? -1 : 1) * innerHeight * .5);
-    requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "smooth" }));
+    const y = Math.round(y0 + caja.top - (centrar ? Math.max(20, (innerHeight - caja.height) / 2) : 0));
+    if (destino.id === "carta") return viaje.ir(y, 1500); // desde la portada se recorre entero, pasando por la O
+    // Saltos largos: se llega cerca de golpe y el último tramo se desliza
+    if (Math.abs(y - y0) > innerHeight * 2.2) window.scrollTo(0, y + (y > y0 ? -1 : 1) * innerHeight * .6);
+    requestAnimationFrame(() => viaje.ir(y, 620));
   }
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
     const destino = a && $(a.hash.slice(1));
     if (!destino) return;
     e.preventDefault();
-    const capa = a.closest("dialog"), esPlato = destino.classList.contains("plato");
+    const capa = a.closest("dialog"), esPlato = destino.matches(".plato, .tazas");
     const saltar = () => {
       ir(destino, esPlato);
       if (esPlato) { destino.classList.remove("senal"); void destino.offsetWidth; destino.classList.add("senal"); }
@@ -221,6 +301,7 @@
 
   /* ================= Secciones y búsqueda ================= */
   function abrir(capa) {
+    viaje.parar();
     if (capa.showModal) capa.showModal(); else capa.setAttribute("open", "");
     raiz.classList.add("tapado");
     void capa.offsetWidth;
@@ -304,8 +385,11 @@
   rotularLuz();
   window.addEventListener("scroll", () => {
     const y = window.scrollY;
+    if (y !== yAntes) bajando = y > yAntes;
+    yAntes = y;
     Portada.deslizar(y);
     ubicar(y);
+    if (y < llegada && !tocando) esperarParaCompletar();
   }, { passive: true });
 
   function acomodar() { ajustarTitulos(); medirCarta(); }
@@ -316,7 +400,7 @@
   Promise.race([letra, new Promise((r) => setTimeout(r, 1200))]).catch(() => {}).then(() => {
     raiz.classList.add("lista");
     acomodar();
-    Portada.empezar(hola.o);
+    Portada.empezar(hola.o, window.scrollY);
     todos("[data-ver]").forEach((n) => vigia.observe(n));
     secciones.forEach((s) => cerca.observe(s));
     const d = location.hash && $(location.hash.slice(1));
@@ -328,23 +412,23 @@
   if (/[?&]info\b/.test(location.search)) {
     const caja = crear("pre", { class: "info" });
     document.body.append(caja);
-    const soporta = (nombre, regla) => `${window.CSS && CSS.supports && CSS.supports(regla) ? "si" : "NO"} ${nombre}`;
     const navegador = (navigator.userAgent.match(/(SamsungBrowser|OPR|EdgA?|Firefox|CriOS|Chrome|Version)\/[\d.]+/g) || []).join(" ");
     const tiempos = [];
     let antes = performance.now();
     (function f(n) {
       tiempos.push(n - antes); antes = n;
-      if (tiempos.length < 400) requestAnimationFrame(f);
-      if (tiempos.length % 20) return;
-      const t = tiempos.slice(-60).sort((a, b) => a - b), medio = t.reduce((a, b) => a + b, 0) / t.length;
+      if (tiempos.length > 90) tiempos.shift();
+      requestAnimationFrame(f);
+      if (Math.floor(n / 400) === Math.floor((n - tiempos[tiempos.length - 1]) / 400)) return;
+      const medio = tiempos.reduce((a, b) => a + b, 0) / tiempos.length, e = Portada.estado();
       caja.textContent = [
-        `Pide menos movimiento: ${matchMedia("(prefers-reduced-motion: reduce)").matches ? "SI" : "no"}`,
-        `Version: ${suave ? "suave" : "completa"}${raiz.classList.contains("ligero") ? ", ligera" : ""}`,
-        `Cuadros por segundo: ${Math.round(1000 / medio)} (peor ${Math.round(t[t.length - 1])} ms)`,
+        `Cuadros por segundo: ${Math.round(1000 / medio)} (peor ${Math.round(Math.max(...tiempos))} ms)`,
+        `Al pasar por la O: ${e.cuadro ? Math.round(1000 / e.cuadro) + " por segundo" : "todavia no se midio, desliza"}`,
+        `Nitidez: ${e.nitida.toFixed(2)} quieta, ${e.movimiento.toFixed(2)} en movimiento`,
         `Pantalla: ${innerWidth}x${innerHeight} x${(devicePixelRatio || 1).toFixed(2)}`,
         `Memoria: ${navigator.deviceMemory || "?"} GB, nucleos: ${navigator.hardwareConcurrency || "?"}`,
-        navegador,
-        [soporta("svh", "height: 1svh"), soporta("parallax", "animation-timeline: view()"), `${document.startViewTransition ? "si" : "NO"} transicion`].join(" | ")
+        `El celular pide menos movimiento: ${matchMedia("(prefers-reduced-motion: reduce)").matches ? "si" : "no"}`,
+        navegador
       ].join("\n");
     })(antes);
   }

@@ -14,12 +14,12 @@
   --barra: 60px;
 }
 :root[data-luz="dia"] {
-  --fondo: #F2EDE5; --tinta: #1F1013; --suave: #6A5354; --linea: #CBBDB4; --acento: #6E1226; --sobre-acento: #F2EDE5; --tramo: #D5C7BE; --marca: #E0CCC8;
+  --fondo: #F2EDE5; --tinta: #1F1013; --suave: #6A5354; --linea: #CBBDB4; --acento: #6E1226; --sobre-acento: #F2EDE5; --tramo: #D5C7BE; --marca: #E0CCC8; --loza: #FFFDF9; --cafe: #5A2616; --crema: #C98B52;
   --escena: #4E0E1C; --logo: #F2EDE5; --hueco: #3C0A15;
   color-scheme: light;
 }
 :root[data-luz="noche"] {
-  --fondo: #12080A; --tinta: #F0E6DC; --suave: #B39D98; --linea: #4A2E31; --acento: #FF6A57; --sobre-acento: #1A0708; --tramo: #3B2326; --marca: #5A231F;
+  --fondo: #12080A; --tinta: #F0E6DC; --suave: #B39D98; --linea: #4A2E31; --acento: #FF6A57; --sobre-acento: #1A0708; --tramo: #3B2326; --marca: #5A231F; --loza: #2B1518; --cafe: #7A3A22; --crema: #D79C62;
   --escena: #12080A; --logo: #FF5341; --hueco: #1F0D11;
   color-scheme: dark;
 }
@@ -41,7 +41,8 @@ main:focus { outline: 0; }
 .enlace { display: inline-flex; align-items: center; min-height: 44px; font: 600 1.0625rem/1 var(--alta); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 100% 1.5px no-repeat; }
 
 /* ---------- Portada ---------- */
-.portada { position: relative; height: 285vh; height: calc(85svh + 200lvh); background: var(--escena); }
+/* La carta empieza a subir (42svh) antes de que la O termine de abrirse (74svh, en portada.js): nunca quedan solo las fotos */
+.portada { position: relative; height: 242vh; height: calc(42svh + 200lvh); background: var(--escena); }
 .escena { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--escena); color: var(--papel); }
 #lienzo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .frente { position: absolute; left: 0; right: 0; top: 0; height: 100vh; height: 100svh; padding: 0 var(--margen); }
@@ -101,17 +102,35 @@ main:focus { outline: 0; }
 .precio span { display: inline-block; }
 .detalle { margin-top: 3px; padding-right: 12%; color: var(--suave); line-height: 1.4; }
 .detalle::first-letter { text-transform: uppercase; }
-.senal { animation: senal 1.8s ease-out; }
+.senal:not(.tazas), .tazas.senal .nombre { animation: senal 1.8s ease-out; }
 @keyframes senal { 0%, 45% { background: var(--marca); box-shadow: 0 0 0 12px var(--marca); } }
 
-/* Tamaños y porciones */
+/* Porciones */
 .columnas, .con-columnas .fila { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--cols), minmax(var(--minimo, 3.1rem), auto)); column-gap: 8px; align-items: end; }
 .con-columnas .fila { align-items: baseline; }
 .columnas { padding-bottom: 8px; border-bottom: 2px solid var(--acento); font: 600 .9375rem/1.1 var(--alta); }
 .columnas > span { text-align: right; }
 .con-columnas .precio { text-align: right; }
 .dos .precio, .columnas.dos > span { min-width: 4.4rem; }
-.taza { margin: 0 0 7px auto; overflow: visible; color: var(--acento); }
+
+/* Las tazas, a escala, apoyadas sobre la misma línea */
+.tazas .nombre { font-size: 1.5rem; }
+.tazas-fila { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 6px; }
+.tazas-fila li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.taza { display: block; position: relative; width: 100%; max-width: 132px; }
+.taza svg { position: relative; width: 100%; height: auto; overflow: visible; }
+.taza svg + .hueco + svg { position: absolute; left: 0; top: 0; }
+.hueco { position: absolute; overflow: hidden; }
+.cafe { position: absolute; left: 0; right: 0; top: 20%; bottom: 0; background: linear-gradient(var(--crema) 13%, var(--cafe) 13%); }
+.tapa { fill: var(--fondo); }
+.taza .vapor { position: absolute; left: 0; top: 0; opacity: .55; }
+.tazas-nombre { width: 100%; padding-top: 9px; border-top: 2px solid var(--acento); font: 600 1.0625rem/1.2 var(--alta); }
+.tazas-precio { font: 600 1.3125rem/1.3 var(--alta); color: var(--acento); }
+.loza { fill: var(--loza); }
+.borde, .asa { fill: none; stroke: var(--acento); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.asa { stroke-width: 3; }
+.platito { fill: var(--acento); }
+.vapor path { fill: none; stroke: var(--acento); stroke-width: 1.7; stroke-linecap: round; }
 
 /* El plato "Fonte" de cada sección cierra la lista entre dos líneas */
 .casa { margin-top: 18px; padding: 18px 0 20px; border-top: 2px solid var(--acento); border-bottom: 2px solid var(--acento); }
@@ -119,8 +138,7 @@ main:focus { outline: 0; }
 .casa .puntos { top: -6px; }
 .casa .detalle { color: var(--tinta); }
 
-/* ---------- Movimiento ----------
-   Base: cada cosa sube y aparece. Con "ligero" se mueve la fila entera y nada más. Con "suave", solo fundidos. */
+/* ---------- Movimiento: cada cosa sube y aparece ---------- */
 .js .plato { opacity: 0; transform: translateY(16px); }
 .js .plato.ve { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--sale); transition-delay: calc(var(--n, 0) * 55ms); }
 .js .ln span { transform: translateY(108%); }
@@ -132,17 +150,21 @@ main:focus { outline: 0; }
 .js .plato .precio span { transform: translateY(105%); }
 .js .plato.ve .precio span { transform: none; transition: transform .7s var(--sale); transition-delay: calc(var(--n, 0) * 55ms + 220ms + var(--c, 0) * 60ms); }
 @supports (animation-timeline: view()) {
-  .js:not(.ligero):not(.suave) .foto img { animation: deriva linear both; animation-timeline: view(); }
+  .js:not(.suave) .foto img { animation: deriva linear both; animation-timeline: view(); }
   @keyframes deriva { from { transform: translateY(-5%); } to { transform: translateY(5%); } }
 }
+/* Las tazas se llenan de a una y largan vapor */
+.js .cafe { transform: translateY(101%); }
+.js .ve .cafe { transform: none; transition: transform 1.3s cubic-bezier(.3, .7, .2, 1); transition-delay: calc(var(--c) * 170ms + .2s); }
+.js .taza .vapor { opacity: 0; }
+.js .ve .taza .vapor { animation: vapor 2.6s ease-in-out 3 both; animation-delay: calc(var(--c) * 170ms + 1.1s); }
+@keyframes vapor { 0% { opacity: 0; transform: translateY(7px); } 35%, 60% { opacity: .55; } 100% { opacity: .3; transform: translateY(-5px); } }
 
-.ligero .puntos, .ligero .plato .precio span, .ligero .marco { transform: none !important; transition: none !important; }
-.ligero .ve .ln span { transition-duration: .6s; transition-delay: 0s; }
-.ligero .plato.ve { transition-duration: .35s, .45s; transition-delay: calc(var(--n, 0) * 30ms); }
-
-.suave .plato, .suave .ln span, .suave .marco, .suave .puntos, .suave .plato .precio span { transform: none !important; transition-property: opacity !important; }
-.suave .titulo, .suave .foto { opacity: 0; transition: opacity .8s ease; }
-.suave .titulo.ve, .suave .foto.ve { opacity: 1; }
+/* A pedido de la persona: solo fundidos */
+.suave .plato, .suave .ln span, .suave .marco, .suave .puntos, .suave .plato .precio span, .suave .cafe { transform: none !important; transition-property: opacity !important; }
+.suave .titulo, .suave .foto, .suave .tazas { opacity: 0; transition: opacity .8s ease; }
+.suave .titulo.ve, .suave .foto.ve, .suave .tazas.ve { opacity: 1; }
+.suave .taza .vapor { animation: none !important; opacity: .55 !important; }
 .suave .bajar-flecha svg { animation: respira 2.4s ease-in-out infinite; }
 @keyframes respira { 50% { opacity: .35; } }
 
@@ -152,19 +174,20 @@ main:focus { outline: 0; }
 .pie-datos { display: grid; gap: 22px; margin-top: 32px; font-size: 1.125rem; line-height: 1.5; }
 .pie a { display: inline-block; padding: 10px 0; text-underline-offset: 4px; }
 .pie-legal { font-size: .9375rem; color: var(--suave); max-width: 30em; }
+.pie-boton { min-height: 44px; margin-top: 6px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 /* ---------- Barra: acompaña, no manda ---------- */
 .barra {
   position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: flex; align-items: center;
   height: var(--barra); height: calc(var(--barra) + env(safe-area-inset-bottom)); padding: 4px var(--margen) 0; padding-bottom: env(safe-area-inset-bottom);
-  background: var(--fondo); color: var(--tinta);
+  background: var(--fondo); color: var(--tinta); contain: layout style;
   transform: translateY(102%); visibility: hidden; transition: transform .45s var(--sale), visibility 0s linear .45s;
 }
 .barra.a-la-vista { transform: none; visibility: visible; transition: transform .45s var(--sale); }
 .avance { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 3px; height: 4px; background: var(--fondo); }
 .avance i { flex: 1; background: var(--tramo); }
 .avance .paso { background: var(--acento); }
-.donde { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.donde { flex: 1; min-width: 0; height: 44px; overflow: hidden; white-space: nowrap; contain: strict; }
 .donde small { display: block; font-size: .875rem; line-height: 1.15; color: var(--suave); }
 .donde b { display: block; font: 600 1.25rem/1.25 var(--alta); }
 .barra button { display: flex; align-items: center; justify-content: center; gap: 9px; height: 44px; font: 600 1.0625rem/1 var(--alta); }
@@ -192,7 +215,7 @@ dialog::backdrop { background: none; }
 #indice-lista small { font: 400 1.0625rem/1 var(--texto); white-space: nowrap; }
 #indice-lista a[aria-current] span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
 #indice-lista li { opacity: 0; transform: translateY(30px); }
-.suave #indice-lista li, .ligero #indice-lista li { transform: none; }
+.suave #indice-lista li { transform: none; }
 .abierta #indice-lista li { opacity: 1; transform: none; transition: opacity .5s ease, transform .8s var(--sale); transition-delay: calc(.14s + var(--i) * 26ms); }
 .indice-o { display: none; }
 
@@ -262,6 +285,3 @@ mark { background: var(--marca); color: inherit; }
   #abrir-indice:hover { background: var(--acento); color: var(--sobre-acento); }
   #indice-lista:hover a:not(:hover) { opacity: .5; }
 }
-
-/* Cambio de luz: el modo nuevo entra por una elipse */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

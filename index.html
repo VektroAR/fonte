@@ -25,15 +25,13 @@
 <script>
   /* Se decide antes de pintar:
      - La luz: de 20 a 8 es de noche. "?hora=21" fuerza una hora para presentar.
-     - "suave": el celular pide menos movimiento (accesibilidad, ahorro de batería). La carta usa fundidos en vez de
-       zoom y desplazamientos. "?animar=1" fuerza la versión completa y "?animar=0" la suave.
-     - "ligero": equipos con poca memoria. Mismo diseño, con menos efectos a la vez. */
+     - Las animaciones se ven igual en todos los celulares, sin mirar su configuración. "suave" (fundidos, sin zoom) es
+       solo para quien elige "Ver sin animaciones" en el pie, o con "?animar=0". */
   (function () {
     var d = document.documentElement, c = d.classList, h = 12;
     try {
       var par = new URLSearchParams(location.search), q = par.get("hora"), an = par.get("animar");
-      if (an === "0" || (an === null && matchMedia("(prefers-reduced-motion: reduce)").matches)) c.add("suave");
-      if (navigator.deviceMemory && navigator.deviceMemory <= 4) c.add("ligero");
+      if (an === "0" || (an === null && localStorage.getItem("fonte-calma") === "1")) c.add("suave");
       h = q ? +q % 24 : +new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "America/Argentina/Cordoba" }).format(new Date());
       var g = !q && sessionStorage.getItem("fonte-luz");
       d.dataset.luz = g || (h >= 20 || h < 8 ? "noche" : "dia");
@@ -77,13 +75,7 @@
   <div id="secciones"></div>
 
   <footer class="pie">
-    <svg class="marca" viewBox="0 0 112 48" aria-hidden="true" fill="none" stroke="currentColor">
-      <defs><clipPath id="nh"><path d="M40 1.400h32v45.200H40z"/></clipPath></defs>
-      <path d="M3.500 46.600V1.500" stroke-width="5"/><path d="M1 3.750H21M1 16.200H20M70 3.750H110.600M94.750 16.200H108M94.750 44.300H110.400" stroke-width="4.500"/>
-      <g clip-path="url(#nh)"><path d="M47.500 46.600V1.400M66.500 46.600V1.400" stroke-width="5"/><path d="M51.900 -1.600L62.100 49.600" stroke-width="4.900"/></g>
-      <path d="M80.750 3.750V46.600M94.750 1.500V46.600" stroke-width="4.700"/>
-      <ellipse cx="29.100" cy="24.100" rx="12.200" ry="21.600" transform="rotate(16.600 29.100 24.100)" stroke-width="4.600"/>
-    </svg>
+    <svg class="marca" id="marca" aria-hidden="true"></svg>
     <div class="pie-datos">
       <p>Desayunos y meriendas.<br>Almuerzos y cenas.<br>Tragos, amigos y buenos momentos.</p>
       <p>
@@ -91,7 +83,7 @@
         Todos los días, de 8 a 3 hs.<br>
         <a id="instagram" target="_blank" rel="noopener">@fonte.restobar</a>
       </p>
-      <p class="pie-legal">Precios en pesos argentinos, según la carta publicada en Instagram. Fotos ilustrativas. Demo hecha por Vektro.</p>
+      <p class="pie-legal">Precios en pesos argentinos, según la carta publicada en Instagram. Fotos ilustrativas. Demo hecha por Vektro.<br><button type="button" class="pie-boton" id="animaciones"></button></p>
     </div>
   </footer>
 </main>
@@ -140,6 +132,7 @@
 
 <noscript><p style="padding:24px">Para ver la carta necesitás activar JavaScript.</p></noscript>
 <script src="carta.js"></script>
+<script src="logo.js"></script>
 <script src="portada.js"></script>
 <script src="app.js"></script>
 </body>

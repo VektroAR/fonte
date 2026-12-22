@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-luz="dia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fonte · En la mesa</title>
+<meta name="description" content="El cartel de mesa de Fonte: código para ver la carta, dirección web y clave del WiFi. Girá la mesa para ver cómo queda.">
+<!-- Demo: no debe aparecer en Google -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0506">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fonte · En la mesa">
+<meta property="og:description" content="Así queda el cartel con el código de la carta. Se puede girar.">
+<meta property="og:url" content="https://vektroar.github.io/fonte/mesa/">
+<meta property="og:image" content="https://vektroar.github.io/fonte/mesa/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_AR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%234E0E1C'/%3E%3Cellipse cx='32' cy='32' rx='13' ry='23' transform='rotate(17 32 32)' fill='none' stroke='%23F2EDE5' stroke-width='5.500'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../estilos.css">
+<link rel="stylesheet" href="mesa.css">
+</head>
+<body>
+
+<main>
+  <section class="vista" id="vista">
+    <div class="ventana" id="ventana">
+      <!-- La foto se ve al instante. Cuando el 3D está listo ocupa su lugar, en la misma posición -->
+      <picture><source media="(min-width: 960px)" srcset="foto-pegado-ancha.webp"><img id="foto" src="foto-pegado.webp" width="900" height="1500" alt="El cartel de Fonte pegado en una mesa de mármol negro, al lado de un café y de un celular con la carta abierta"></picture>
+      <canvas id="mesa3d" aria-hidden="true"></canvas>
+      <a class="volver" href="../index.html">Ver la carta</a>
+    </div>
+    <div class="mando">
+      <h1>Así queda en la mesa</h1>
+      <div class="poses" role="group" aria-label="Cómo se coloca el cartel">
+        <button type="button" data-pose="0" aria-pressed="true">Pegado</button>
+        <button type="button" data-pose="1" aria-pressed="false">Parado</button>
+      </div>
+      <p class="pista" id="pista">Deslizá la mesa hacia los costados para girarla.</p>
+    </div>
+  </section>
+
+  <section class="plano" id="cartel">
+    <div class="plano-dibujo" id="plano"></div>
+    <div class="plano-texto">
+      <h2>El cartel</h2>
+      <p class="medida">10 × 15 cm</p>
+      <p>Arriba, la misma portada que se abre en el teléfono. Al medio, el código. Abajo, la dirección para quien no puede escanear y la clave del WiFi, así nadie la tiene que pedir.</p>
+      <h3>Para pegar</h3>
+      <p>Vinilo con laminado mate: aguanta el trapo húmedo.</p>
+      <h3>Para parar</h3>
+      <p>Cartulina laminada, impresa de los dos lados, en una base de madera. También entra en un porta cartel de acrílico de 10 × 15.</p>
+
+      <form id="datos" autocomplete="off">
+        <h2>Tus datos</h2>
+        <p>Escribilos y el cartel cambia solo, acá y en la mesa.</p>
+        <label for="d-web">Dirección de la carta</label>
+        <input id="d-web" name="web" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="70">
+        <label for="d-red">Red WiFi</label>
+        <input id="d-red" name="red" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32">
+        <label for="d-clave">Clave del WiFi</label>
+        <input id="d-clave" name="clave" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
+        <p class="aviso" id="aviso" role="status"></p>
+        <button type="submit" class="imprimir">Imprimir</button>
+        <p class="chico">Sale en una hoja A4, de a dos, con marcas para cortar. Lo que escribas no se guarda ni se envía: queda en esta pantalla.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="firma">
+  <p>Imágenes ilustrativas. Demo hecha por Vektro.</p>
+</footer>
+
+<!-- Lo único que sale por la impresora -->
+<div class="hoja" id="hoja" aria-hidden="true"></div>
+
+<noscript><p style="padding:24px">Para ver el cartel necesitás activar JavaScript.</p></noscript>
+<script src="../logo.js"></script>
+<script src="qr.js"></script>
+<script src="cartel.js"></script>
+<script src="escena.js"></script>
+<script src="visor.js"></script>
+<script src="mesa.js"></script>
+</body>
+</html>
