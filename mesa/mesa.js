@@ -3,8 +3,8 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const PLATO = "../img/o/hamburguesa.webp";
-  // La clave de verdad la pone el local. Estos son datos de muestra
-  const datos = { web: "vektroar.github.io/fonte", red: "Fonte", clave: "acá va la clave" };
+  // La clave de verdad la pone el local. Acá se empieza con los datos de muestra (cartel.js)
+  const datos = { ...Cartel.MUESTRA };
   const par = new URLSearchParams(location.search);
   let visor = null, pose = 0, calma = par.get("animar") === "0";
   try { calma = calma || (par.get("animar") === null && localStorage.getItem("fonte-calma") === "1"); } catch (e) { /* sin memoria */ }
@@ -48,6 +48,7 @@
     campo.addEventListener("input", () => {
       const v = campo.value.trim();
       datos[k] = (k === "web" ? v.replace(/^https?:\/\//i, "").replace(/\s+/g, "").replace(/\/$/, "") : v) || muestra;
+      if (k === "web") datos.enlace = datos.web === muestra ? Cartel.MUESTRA.enlace : ""; // con otra dirección, el código abre esa
       clearTimeout(espera);
       espera = setTimeout(dibujar, 160);
     });
@@ -73,11 +74,22 @@
     visor = await Visor.crear(lienzo, { datos, calma });
     if (pose) visor.pose(pose);
     lienzo.classList.add("lista");
+    const foto = $("foto"); setTimeout(() => { if (visor) foto.style.visibility = "hidden"; }, 700); // ya no se ve: que la tablet no la siga pintando
     if (!calma && !pose) setTimeout(() => visor.presentar(), 550);
     // Fuera de la vista no se dibuja nada
     new IntersectionObserver(([e]) => visor.activar(e.isIntersecting), { threshold: .05 }).observe(lienzo);
-    lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lienzo.classList.remove("lista"); visor.activar(false); visor = null; });
+    lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); foto.style.visibility = ""; lienzo.classList.remove("lista"); visor.activar(false); visor = null; });
     window.visor = visor;
   }
+  // "?info=1" muestra cómo le va al 3D en este equipo: cuadros por segundo mientras se mueve y con qué nitidez
+  if (par.has("info")) {
+    const caja = Object.assign(document.createElement("pre"), { className: "info" });
+    document.body.append(caja);
+    setInterval(() => {
+      const e = visor && visor.estado;
+      caja.textContent = !e ? "3D: cargando o sin soporte" : [`Moviendose: ${e.ritmo ? Math.round(1000 / e.ritmo) + " cuadros por segundo" : "gira la mesa para medir"} (la pantalla da ${Math.round(1000 / e.base)})`, `Nitidez: ${e.nitidez.toFixed(2)} moviendose, ${(devicePixelRatio || 1).toFixed(2)} quieta`, `Cada cuadro le lleva ${e.placa.toFixed(1)} ms a la placa`, `Tela: ${e.tela}, bordes x${e.muestras}`].join("\n");
+    }, 400);
+  }
+  window.addEventListener("beforeinstallprompt", (e) => e.preventDefault());
   if (!imprenta && !par.has("hoja")) window.addEventListener("load", () => empezar3D().catch(() => { $("pista").textContent = ""; $("mesa3d").remove(); }));
 })();

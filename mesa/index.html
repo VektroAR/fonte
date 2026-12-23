@@ -17,6 +17,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_AR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%234E0E1C'/%3E%3Cellipse cx='32' cy='32' rx='13' ry='23' transform='rotate(17 32 32)' fill='none' stroke='%23F2EDE5' stroke-width='5.500'/%3E%3C/svg%3E">
+<!-- Al agregarla a la pantalla de inicio se abre como una aplicación, sin la barra del navegador -->
+<link rel="manifest" href="cartel.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cartel">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&display=swap">
@@ -59,6 +66,7 @@
         <p>Escribilos y el cartel cambia solo, acá y en la mesa.</p>
         <label for="d-web">Dirección de la carta</label>
         <input id="d-web" name="web" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="70">
+        <p class="chico">Dirección de muestra: hasta que escribas la tuya, el código abre esta demo.</p>
         <label for="d-red">Red WiFi</label>
         <input id="d-red" name="red" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32">
         <label for="d-clave">Clave del WiFi</label>

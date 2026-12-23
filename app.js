@@ -481,6 +481,9 @@
   });
   letra.then(() => { acomodar(); Portada.medir(); }).catch(() => {});
 
+  // Se puede agregar a la pantalla de inicio, pero la carta no se lo pide a nadie
+  window.addEventListener("beforeinstallprompt", (e) => e.preventDefault());
+
   /* ================= Diagnóstico: "?info=1" muestra qué ve la página en este equipo ================= */
   if (/[?&]info\b/.test(location.search)) {
     const caja = crear("pre", { class: "info" });

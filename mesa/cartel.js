@@ -5,7 +5,8 @@
   Se arma una sola vez como lista de piezas (en milímetros) y sale de dos maneras:
     Cartel.svg(datos)        vectores, para imprimir nítido en cualquier tamaño
     Cartel.lienzo(datos, k)  un canvas de k píxeles por milímetro, para la vista en 3D
-  datos: { web, red, clave, foto }
+  datos: { web, red, clave, foto, enlace }
+    enlace   lo que abre el código, cuando no es la misma dirección que se lee
 */
 const Cartel = (() => {
   "use strict";
@@ -13,12 +14,17 @@ const Cartel = (() => {
   const BORDO = "#4E0E1C", PAPEL = "#F2EDE5", TINTA = "#1F1013";
   const ALTA = 'Antonio, "Arial Narrow", sans-serif', TEXTO = "Newsreader, Georgia, serif";
 
+  /* Los datos de muestra. Los usan la página, las fotos del horno y el video: se cambian solo acá.
+     La dirección todavía no está registrada: es como quedaría. El código abre la demo de verdad, para poder escanearlo.
+     Cuando el dominio exista, borrar "enlace" y rehacer las imágenes (ver brief.md, "Para publicar"). */
+  const MUESTRA = { web: "fonterestobar.com.ar", enlace: "vektroar.github.io/fonte", red: "Fonte", clave: "acá va la clave" };
+
   const lapiz = document.createElement("canvas").getContext("2d");
   const medir = (t, peso, familia) => { lapiz.font = `${peso} 200px ${familia}`; return lapiz.measureText(t); };
   const anchoDe = (t, cuerpo, peso, familia) => medir(t, peso, familia).width / 200 * cuerpo;
   const mayuscula = (cuerpo, peso, familia) => medir("L", peso, familia).actualBoundingBoxAscent / 200 * cuerpo;
 
-  function piezas({ web, red, clave, foto }) {
+  function piezas({ web, red, clave, foto, enlace, filas: propias }) {
     const p = [];
     const caja = (x, y, w, h, color) => p.push({ que: "caja", x, y, w, h, color });
     const texto = (t, x, y, cuerpo, peso, familia, color, fin) => p.push({ que: "texto", t, x, y, cuerpo, peso, familia, color, fin });
@@ -34,7 +40,7 @@ const Cartel = (() => {
     p.push({ que: "trazo", d: L.d, x: M, y: M, k, color: PAPEL });
 
     // Los datos de abajo definen dónde empieza la franja
-    const filas = [["Web", web], ["WiFi", red], ["Clave", clave]].filter((f) => f[1]);
+    const filas = (propias || [["Web", web], ["WiFi", red], ["Clave", clave]]).filter((f) => f[1]);
     const paso = 8.1, cuerpo = 6.5, alta = mayuscula(cuerpo, 600, ALTA), corte2 = ALTO - (M * 2 - .4 + alta + paso * (filas.length - 1));
     caja(-SANGRE, corte1, ANCHO + SANGRE * 2, corte2 - corte1, PAPEL);
     caja(-SANGRE, corte2, ANCHO + SANGRE * 2, ALTO + SANGRE - corte2, BORDO);
@@ -47,7 +53,7 @@ const Cartel = (() => {
     });
 
     // El código: oscuro sobre claro, con aire alrededor, sin adornos que lo hagan más difícil de leer
-    const aire = 7.4, lado = corte2 - corte1 - aire * 2, y0 = corte1 + aire, q = codigoQR(`https://${web.replace(/^https?:\/\//, "")}${/\/$|\/.*\.|\?/.test(web) || !web.includes("/") ? "" : "/"}`, "Q"), m = lado / q.lado;
+    const aire = 7.4, abre = enlace || web, lado = corte2 - corte1 - aire * 2, y0 = corte1 + aire, q = codigoQR(`https://${abre.replace(/^https?:\/\//, "")}${/\/$|\/.*\.|\?/.test(abre) || !abre.includes("/") ? "" : "/"}`, "Q"), m = lado / q.lado;
     let d = "";
     for (let y = 0; y < q.lado; y++) for (let x = 0; x < q.lado; x++) {
       if (!q.oscuro(x, y)) continue;
@@ -105,5 +111,5 @@ const Cartel = (() => {
   }
   const letras = () => (document.fonts ? Promise.all([`700 40px ${ALTA}`, `600 40px ${ALTA}`, `400 40px ${TEXTO}`].map((f) => document.fonts.load(f, "Aá"))) : Promise.resolve());
 
-  return { ANCHO, ALTO, SANGRE, svg, lienzo, letras };
+  return { ANCHO, ALTO, SANGRE, MUESTRA, svg, lienzo, letras };
 })();
